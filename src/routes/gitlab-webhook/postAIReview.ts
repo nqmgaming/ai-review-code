@@ -1,9 +1,9 @@
 import { type FastifyPluginAsync } from 'fastify'
-import OpenAI from 'openai'
 import { buildAnswer } from '../../prompt/index.js'
 import { buildCommentPayload } from './hookHandlers.js'
 import { generateAICompletion, postAIComment } from './services.js'
 import type { GitLabWebhookRequest } from './index.js'
+import { AIProviderError } from './types.js'
 
 export const postAIReview: FastifyPluginAsync =
     async (fastify): Promise<void> => {
@@ -30,13 +30,29 @@ export const postAIReview: FastifyPluginAsync =
           const { messageParams, gitLabBaseUrl, mergeRequestIid } = fastify.gitLabWebhookHandlerResult
 
           try {
-            const openaiInstance = new OpenAI({
-              apiKey: fastify.env.OPENAI_API_KEY
-            })
+            const provider = fastify.env.AI_PROVIDER
             const AIModel = fastify.env.AI_MODEL
 
-            fastify.log.info('Generating AI completion...')
-            const completion = await generateAICompletion(messageParams, openaiInstance, AIModel)
+            fastify.log.info({ provider }, 'Generating AI completion...')
+            const completion = await generateAICompletion(
+              provider === 'openai'
+                ? {
+                    provider,
+                    apiKey: fastify.env.OPENAI_API_KEY,
+                    model: AIModel,
+                    messages: messageParams
+                  }
+                : {
+                    provider,
+                    baseUrl: fastify.env.OLLAMA_API_URL,
+                    model: AIModel,
+                    messages: messageParams
+                  }
+            )
+
+            if (completion instanceof AIProviderError) {
+              throw completion
+            }
             const answer = buildAnswer(completion)
             const commentPayload = buildCommentPayload(answer, request.body.object_kind)
 
@@ -51,7 +67,7 @@ export const postAIReview: FastifyPluginAsync =
             fastify.log.info('AI Comment posted successfully')
           } catch (error) {
             if (error instanceof Error) {
-              fastify.log.error(error.message, error)
+              fastify.log.error({ err: error }, error.message)
             }
           }
         })

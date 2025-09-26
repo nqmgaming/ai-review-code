@@ -67,7 +67,7 @@ const gitlabWebhook: FastifyPluginAsync = async (fastify, opts): Promise<void> =
     const { gitLabWebhookHandlerResult } = fastify
 
     if (gitLabWebhookHandlerResult instanceof Error) {
-      fastify.log.error(gitLabWebhookHandlerResult.message, gitLabWebhookHandlerResult)
+      fastify.log.error(gitLabWebhookHandlerResult, gitLabWebhookHandlerResult.message)
       const statusCode = gitLabWebhookHandlerResult instanceof BaseError ? gitLabWebhookHandlerResult.statusCode : 500
       reply.code(statusCode).send({ result: gitLabWebhookHandlerResult })
     }

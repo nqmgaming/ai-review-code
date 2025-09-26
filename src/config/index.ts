@@ -1,6 +1,9 @@
 import type { ChatModel } from 'openai/resources/index.mjs'
 
-export const AI_MODELS: ChatModel[] = [
+export const AI_PROVIDERS = ['openai', 'ollama'] as const
+export type AIProvider = typeof AI_PROVIDERS[number]
+
+export const OPENAI_MODELS: ChatModel[] = [
   'gpt-4o',
   'gpt-4o-2024-05-13',
   'gpt-4-turbo',

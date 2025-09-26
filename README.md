@@ -1,6 +1,6 @@
 # AI Code Reviewer
 
-Gitlab AI Code Review is a JS script that leverages OpenAI's GPT-3.5-turbo to automatically review code changes in GitLab repositories. It listens for merge request and push events, fetches the associated code changes, and provides feedback on the changes in a Markdown format.
+Gitlab AI Code Review is a JS script that leverages OpenAI or Ollama models to automatically review code changes in GitLab repositories. It listens for merge request and push events, fetches the associated code changes, and provides feedback on the changes in a Markdown format.
 
 ## Features
 
@@ -11,7 +11,8 @@ Gitlab AI Code Review is a JS script that leverages OpenAI's GPT-3.5-turbo to au
 ### Prerequisites
 
 - Docker
-- An OpenAI API key
+- An OpenAI API key (if using OpenAI)
+- [Ollama](https://ollama.com/) running locally (if using the Ollama provider)
 - A GitLab access token (can be generated in your [GitLab account settings](https://gitlab.com/-/user_settings/ssh_keys))
 
 ### Installation
@@ -26,16 +27,20 @@ cd ai-code-reviewer
 2. Create a `.env` file by copying the `.env.example` file and set the required environment variables:
 
 ```
+AI_PROVIDER=openai # or ollama
 OPENAI_API_KEY=<your OpenAI API key>
 GITLAB_TOKEN=<your GitLab API token>
 GITLAB_URL=https://gitlab.com/api/v4
 AI_MODEL=<an AI model from the ones supported by OpenAI>
+OLLAMA_API_URL=http://127.0.0.1:11434
 ```
 
-- `OPEN_API_KEY` is your ChatGPT account’s key
+- `AI_PROVIDER` selects the provider to use. Supported values: `openai` (default) or `ollama`.
+- `OPENAI_API_KEY` is your ChatGPT account’s key. It is required when `AI_PROVIDER=openai`.
 - `GITLAB_TOKEN` is a personal gitlab account token. You can create it [here](https://gitlab.com/-/user_settings/personal_access_tokens) and it can be either be your own personal token or a token from a gitlab account created _ad hoc_
 - `GITLAB_URL` it’s the latest gitlab’s api version url, currently https://gitlab.com/api/v4
-- `AI_MODEL` is the model you want to use from OpenAI. You can use `gpt-3.5-turbo` or any other model supported by OpenAI.
+- `AI_MODEL` is the model you want to use with the selected provider. For OpenAI you can use `gpt-3.5-turbo` or any other supported model; for Ollama provide the name of a model that is pulled locally.
+- `OLLAMA_API_URL` is the base URL of your Ollama instance. It defaults to `http://127.0.0.1:11434`.
 
 ### Docker
 

@@ -10,9 +10,11 @@ const prompts: EvaluateTestSuite['prompts'] = [
   ({ vars }: { vars: BuildPromptParameters }) => buildPrompt(vars)
 ]
 
+const provider = process.env.AI_PROVIDER ?? 'openai'
+
 const providers: EvaluateTestSuite['providers'] = [
   {
-    id: `openai:${process.env.AI_MODEL}`
+    id: `${provider}:${process.env.AI_MODEL}`
   }
 ]
 

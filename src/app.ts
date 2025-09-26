@@ -4,7 +4,7 @@ import type { FastifyPluginAsync } from 'fastify'
 import { fileURLToPath } from 'url'
 import { S } from 'fluent-json-schema'
 import { fastifyEnv } from '@fastify/env'
-import { AI_MODELS } from './config/index.js'
+import { AI_PROVIDERS } from './config/index.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -28,10 +28,12 @@ const app: FastifyPluginAsync<AppOptions> = async (
   await fastify.register(fastifyEnv, {
     confKey: 'env',
     schema: S.object()
-      .prop('OPENAI_API_KEY', S.string().required())
+      .prop('AI_PROVIDER', S.string().enum([...AI_PROVIDERS]).default('openai'))
+      .prop('OPENAI_API_KEY', S.string())
+      .prop('OLLAMA_API_URL', S.string().default('http://127.0.0.1:11434'))
       .prop('GITLAB_TOKEN', S.string().required())
       .prop('GITLAB_URL', S.string().required())
-      .prop('AI_MODEL', S.string().enum(AI_MODELS).required())
+      .prop('AI_MODEL', S.string().required())
       .valueOf(),
     dotenv: true
   })

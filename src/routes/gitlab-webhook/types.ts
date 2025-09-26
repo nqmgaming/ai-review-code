@@ -32,9 +32,11 @@ type GitLabErrorName =
     | 'FAILED_TO_POST_COMMENT'
     | 'UNSUPPORTED_EVENT_TYPE'
 
-type OpenAIErrorName =
-    | 'MISSING_AI_COMPLETION'
-
 export class GitLabError extends BaseError<GitLabErrorName> { }
-export class OpenAIError extends BaseError<OpenAIErrorName> { }
+type AIProviderErrorName =
+    | 'MISSING_AI_COMPLETION'
+    | 'INVALID_AI_CONFIGURATION'
+    | 'UNSUPPORTED_AI_PROVIDER'
+
+export class AIProviderError extends BaseError<AIProviderErrorName> { }
 // #endregion
